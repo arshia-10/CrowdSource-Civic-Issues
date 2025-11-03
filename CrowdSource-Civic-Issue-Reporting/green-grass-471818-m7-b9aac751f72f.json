@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "green-grass-471818-m7",
+  "private_key_id": "b9aac751f72f1070c29c58ea55ffccc7607f9a2a",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCwJtDGGRVLu9/x\no24O+vKLnU9k48EJ31UlX4WXo20XGIYEaKLH3OVg2YqcGOnB2YJwDimifMcdP5K3\nUv5Y1MN0AwQtFrBsxdvoZOIyvTHAjqD9I/x9lkKT/nZhhWFGwgfn2uMGIuqAg/4R\nmLnIv0kzPrMj/7sQanYzQ5wW1ndmsMphMUTOFtEnoRK5EUGCWPWhG/Z9zKjUoibg\noLpPYtBEsGjFDl7zZk5guJWUxJLqVsMly6dBXcHP4DG9KBnwjhkZ7wirAEAn3kqd\npZtE0YG365U02iCwHGjt76fEHZfw8eb43EvqlaX+5cp9hBTSiFSiWycw0RNWR/vj\ng1zIHHIxAgMBAAECggEAQMrmPBd519OROeZtUyFHGceRLoD/vkvhm8+Y6f/43mfs\n065RQcaksI0UCPq48M66xdDPy66t5ro9kyT53V7VTdTWMmeIGVpl2wNQmG0y4asU\n2EfmVaNxddJBZPmUoFw6YDQJEXbCXucuCvbsT0Tc/fZwGiu0eQNP2udhgJz+aky8\ncCbjdF6C7pnrKbHQfU5ZjuBZXAhTxvbLlOcR609yvfQEYmajjZK1FmgRGRtTVUwX\nyEdAGAE0hJSBvXm28dNlDVJvVCQ9C0SCdq3jIwrebU4thVW40RUAQO75ltpCFBhO\nCJKlol7SKZKi1xzTHwi0vtpXmcIkgopLTWuCp/Hl6QKBgQDjNwm9fMos9aF9Y8tT\n6B5pjnKUdaNqd6ajis1v+coXEedtCzKW//1ldIjE8cCNpP7yphublBwyTHOexaOl\nc3CppBaPVnARIa5vMZdDw80u0faubQESiu+nHpcmn3LDL8Gah1KK4G6nAS4QEo3i\nRb3XdIPMweVk/SNbuJBTdG/GxwKBgQDGd7UCXbQgtfjEmFvCqlygnqcAaTU0Fz89\ndd5usUB4/2YLx1WySMTI9250osx+7JxCCpVNFMj0/4QKVUuy1OTzPnVXmIjHnTnX\nsUsL3DK3cb+wDTP1dNMycZ+3DQzyook0tarSYazyteCL0isJ9nWeQPH7mQUk9rXn\n2q0zN4wnRwKBgQDbHp7UEF5hUVi1teHGP1nk7iztoy0/Zbhci2VnkXslGG0Yqe3V\n1XWnu+SSGZpafz4m/64sMX+nujbebTdOPa/uyYHAJdnZi6PPNAHupgtgFbhRqmmY\nWkiX4FZgNvDT72BECDDAIYRUpjyn31zZU+yqtYDNnEf/Rmgs8iatdOK+zQKBgB85\noEHyCjAHUU9lBTLYaOBgdbfr1ZIPgkSiMc/KlXE0BZMe1o3JQyS3QSqann/trBv7\n3EeXWJKrTNPvXYySUD8w+XdBqWt2gi48V6lTCKux+s2xFhatPbk3BUDgjcPy7JFd\nb7XP5kz9bomxFFJp81FluGy0Q4nwQuhqkEt5ltRrAoGAHUtbgoBrmmf70X3ux06x\nWtCfb+bZyUsOQcCXuGLUIaOvtdtwkEM90wS3QeJT8Pqn7fqXNFwyiBcE3aSWRjez\nlw7y7RPRE96jo6DLR5SqqgoXaUYx8eJnCvIqYwIJrTo+avYlYG0RYOoD3Rf40tJ4\n8RLF1kFOpb5SQUq7kvtCmWM=\n-----END PRIVATE KEY-----\n",
+  "client_email": "civic-ai-service@green-grass-471818-m7.iam.gserviceaccount.com",
+  "client_id": "102304943228263356533",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/civic-ai-service%40green-grass-471818-m7.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}
