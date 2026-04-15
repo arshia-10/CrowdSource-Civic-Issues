@@ -9,7 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { toast } from 'sonner';
 import { Plus, Camera, Upload, X, Mic, Type } from 'lucide-react';
 import { complaintServiceTypes, locationOptions } from './data';
-import { NewComplaint, ComplaintWithVote } from './types';
+import type { NewComplaint, ComplaintWithVote } from './types';
 import VoiceInput from './VoiceInput';
 
 interface NewComplaintDialogProps {

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { FileText, MessageSquare, Bell, Info, Settings, Users, Trophy, Plus, Zap } from 'lucide-react';
 import { dashboardStats, recentActivities } from './data';
 import { useLanguage } from './LanguageContext';
+import { getUserInfo } from '../../services/authService';
 
 interface DashboardProps {
   activeSection?: string;
@@ -13,6 +14,42 @@ interface DashboardProps {
 
 const Dashboard = ({ setActiveSection }: DashboardProps) => {
   const { t } = useLanguage();
+  const userInfo = getUserInfo();
+  
+  // Get user name from getUserInfo only
+  const userName = useMemo(() => {
+    if (userInfo?.name) return userInfo.name;
+    if (userInfo?.fullName) return userInfo.fullName;
+    return '';
+  }, [userInfo]);
+  
+  // Check if user is new (first login) - check isNewUser flag from backend
+  const isNewUser = useMemo(() => {
+    if (userInfo?.isNewUser === true) return true;
+    
+    // Fallback: check localStorage
+    try {
+      const savedUser = localStorage.getItem('user_info');
+      if (savedUser) {
+        const parsed = JSON.parse(savedUser);
+        return parsed.isNewUser === true;
+      }
+    } catch (e) {
+      // Ignore parse errors
+    }
+    
+    return false;
+  }, [userInfo]);
+  
+  // Generate welcome message
+  console.log("welcomeBack text:", t("welcomeBack"));
+
+  const welcomeMessage = useMemo(() => {
+    if (isNewUser) {
+      return userName ? `${t('welcome')}, ${userName}!` : t('welcome');
+    }
+    return userName ? `${t('welcomeBack')}, ${userName}!` : t('welcomeBack');
+  }, [isNewUser, userName, t]);
   
   const getIconComponent = (iconName: string) => {
     const icons = { FileText, MessageSquare, Bell, Users, Trophy };
@@ -22,7 +59,7 @@ const Dashboard = ({ setActiveSection }: DashboardProps) => {
   return (
     <div className="space-y-4 sm:space-y-6 mb-8">
       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-        <h2 className="text-xl sm:text-2xl">{t('welcomeBack')}</h2>
+        <h2 className="text-xl sm:text-2xl">{welcomeMessage}</h2>
         <Badge variant="secondary" className="self-start sm:self-auto">{t('verifiedCitizen')}</Badge>
       </div>
       
@@ -59,7 +96,7 @@ const Dashboard = ({ setActiveSection }: DashboardProps) => {
               <CardContent className="p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-xs sm:text-sm text-muted-foreground">{stat.label}</p>
+                    <p className="text-xs sm:text-sm text-muted-foreground">{t(stat.labelKey)}</p>
                     <p className="text-xl sm:text-2xl font-medium">{stat.value}</p>
                   </div>
                   <IconComponent className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground" />
@@ -80,7 +117,7 @@ const Dashboard = ({ setActiveSection }: DashboardProps) => {
               {recentActivities.map((activity, index) => (
                 <div key={index} className="flex items-center justify-between p-2 sm:p-3 bg-muted rounded-lg">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-sm sm:text-base truncate">{activity.name}</p>
+                    <p className="font-medium text-sm sm:text-base truncate">{t(activity.nameKey)}</p>
                     <p className="text-xs sm:text-sm text-muted-foreground">{activity.date}</p>
                   </div>
                   <Badge 

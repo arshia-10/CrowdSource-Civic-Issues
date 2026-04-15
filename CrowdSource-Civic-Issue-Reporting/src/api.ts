@@ -62,7 +62,6 @@ async function apiFetch<T = any>(
   if (options.body) {
     if (!(options.body instanceof FormData)) {
       headers['Content-Type'] = 'application/json';
-      options.body = JSON.stringify(options.body);
     }
   }
 
@@ -80,8 +79,22 @@ async function apiFetch<T = any>(
     }
   }
 
-  // Merge with existing headers
-  options.headers = { ...headers, ...options.headers };
+  // Merge with existing headers and ensure credentials are sent
+  const finalOptions: RequestInit & { timeout?: number } = {
+    ...options,
+    headers: { ...headers, ...options.headers },
+    credentials: 'include', // Include cookies for CORS requests
+  };
+
+  // Stringify body ONLY if it's an object (not already stringified or FormData)
+  if (finalOptions.body) {
+    if (typeof finalOptions.body === 'string' || finalOptions.body instanceof FormData) {
+      // Already stringified or FormData, use as-is
+    } else {
+      // Object, needs stringification
+      finalOptions.body = JSON.stringify(finalOptions.body);
+    }
+  }
 
   let lastError: APIError | null = null;
   const shouldRetry = options.retry !== false;
@@ -89,7 +102,12 @@ async function apiFetch<T = any>(
 
   for (let i = 0; i <= retries; i++) {
     try {
-      const res = await fetchWithTimeout(url, options);
+      console.debug(`[API] ${finalOptions.method || 'GET'} ${url}`, { 
+        headers: finalOptions.headers, 
+        body: finalOptions.body ? '(data)' : 'none' 
+      });
+      
+      const res = await fetchWithTimeout(url, finalOptions);
 
       if (!res.ok) {
         const text = await res.text();
@@ -99,12 +117,12 @@ async function apiFetch<T = any>(
         } catch (e) {
           // If not JSON, use text as is
         }
-        throw new APIError(
-          body.detail || body.message || 'API request failed',
-          res.status,
-          body
-        );
+        const errorMsg = body.detail || body.message || body.error || 'API request failed';
+        console.error(`[API Error] ${res.status} ${res.statusText}:`, body);
+        throw new APIError(errorMsg, res.status, body);
       }
+
+      console.debug(`[API Success] ${res.status}`, finalOptions.method || 'GET', url);
 
       // Handle different response types
       if (res.status === 204) return null as T;
@@ -130,13 +148,17 @@ async function apiFetch<T = any>(
         null
       );
 
+      console.error(`[API Fetch Error] Attempt ${i + 1}/${retries + 1}:`, lastError.message, lastError.body);
+
       // Only retry on network errors or 5xx server errors
       if (!shouldRetry || 
           (lastError.status !== 0 && lastError.status < 500) || 
           i === retries) {
+        console.error(`[API Final Error] ${url}:`, lastError);
         throw lastError;
       }
 
+      console.warn(`[API Retry] Retrying in ${Math.pow(2, i)}s...`);
       // Wait before retrying (exponential backoff)
       await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
     }

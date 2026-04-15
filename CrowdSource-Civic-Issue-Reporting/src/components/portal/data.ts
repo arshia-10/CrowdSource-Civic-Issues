@@ -1,27 +1,27 @@
 export const dashboardStats = [
-  { label: 'Services Available', value: '80', icon: 'FileText' },
-  { label: 'Active Complaints', value: '2', icon: 'MessageSquare' },
-  { label: 'Community Groups', value: '2', icon: 'Users' },
-  { label: 'Leaderboard Rank', value: '#1', icon: 'Trophy' },
+  { labelKey: 'servicesAvailable', value: '80', icon: 'FileText' },
+  { labelKey: 'activeComplaints', value: '2', icon: 'MessageSquare' },
+  { labelKey: 'communityGroups', value: '2', icon: 'Users' },
+  { labelKey: 'leaderboardRank', value: '#1', icon: 'Trophy' },
 ];
 
 export const recentActivities = [
-  { name: 'Water Supply Complaint', status: 'In Progress', date: '2024-03-15', type: 'complaint' },
-  { name: 'Joined Water Conservation Group', status: 'Completed', date: '2024-03-12', type: 'community' },
-  { name: 'Transportation Service Query', status: 'Resolved', date: '2024-03-10', type: 'service' },
-  { name: 'Profile Updated', status: 'Completed', date: '2024-03-08', type: 'profile' }
+  { nameKey: 'waterSupplyComplaint', status: 'In Progress', date: '2024-03-15', type: 'complaint' },
+  { nameKey: 'joinedWaterConservation', status: 'Completed', date: '2024-03-12', type: 'community' },
+  { nameKey: 'transportServiceQuery', status: 'Resolved', date: '2024-03-10', type: 'service' },
+  { nameKey: 'profileUpdated', status: 'Completed', date: '2024-03-08', type: 'profile' }
 ];
 
 export const serviceCategories = [
-  { title: 'Water & Sewerage', services: 12, icon: '💧' },
-  { title: 'Electricity', services: 8, icon: '⚡' },
-  { title: 'Transportation', services: 7, icon: '🚗' },
-  { title: 'Social Welfare', services: 20, icon: '🤝' },
-  { title: 'Garbage Collection', services: 6, icon: '🗑️' },
-  { title: 'Fire Services', services: 4, icon: '🚒' },
-  { title: 'Street Light Repair', services: 5, icon: '💡' },
-  { title: 'Road Maintenance', services: 8, icon: '🛣️' },
-  { title: 'Environment Sustainability', services: 10, icon: '🌱' }
+  { titleKey: 'waterSewerage', services: 12, icon: '💧' },
+  { titleKey: 'electricity', services: 8, icon: '⚡' },
+  { titleKey: 'transportation', services: 7, icon: '🚗' },
+  { titleKey: 'socialWelfare', services: 20, icon: '🤝' },
+  { titleKey: 'garbageCollection', services: 6, icon: '🗑️' },
+  { titleKey: 'fireServices', services: 4, icon: '🚒' },
+  { titleKey: 'streetLightRepair', services: 5, icon: '💡' },
+  { titleKey: 'roadMaintenance', services: 8, icon: '🛣️' },
+  { titleKey: 'environmentSustainability', services: 10, icon: '🌱' }
 ];
 
 export const complaintsData = [
@@ -68,7 +68,9 @@ export const communityGroups = [
     description: 'Community group focused on water conservation and management initiatives.',
     category: 'Environment',
     lastActivity: '2 hours ago',
-    isJoined: true
+    isJoined: false,
+    // WhatsApp group link for Water Conservation Group
+    whatsappLink: 'https://chat.whatsapp.com/ETKtWWheRCp6uTPntUedU9?mode=gi_t'
   },
   {
     id: 'CG002',
@@ -77,7 +79,9 @@ export const communityGroups = [
     description: 'Neighborhood watch group ensuring safety and security in our community.',
     category: 'Safety',
     lastActivity: '1 day ago',
-    isJoined: false
+    isJoined: false,
+    // WhatsApp group link for Local Safety Watch
+    whatsappLink: 'https://chat.whatsapp.com/KZ4X2lpYSaXFeeDxiJWZLN?mode=gi_t'
   },
   {
     id: 'CG003',
@@ -86,7 +90,9 @@ export const communityGroups = [
     description: 'Citizens working together to keep our streets and public spaces clean.',
     category: 'Cleanliness',
     lastActivity: '3 days ago',
-    isJoined: true
+    isJoined: false,
+    // WhatsApp group link for Clean Streets Initiative
+    whatsappLink: 'https://chat.whatsapp.com/CphB1Ho9vJHAfPLSWGVzZI?mode=gi_t'
   },
   {
     id: 'CG004',
@@ -95,7 +101,9 @@ export const communityGroups = [
     description: 'Advocating for better public transportation services and infrastructure.',
     category: 'Transportation',
     lastActivity: '1 week ago',
-    isJoined: false
+    isJoined: false,
+    // WhatsApp group link for Public Transport Improvement
+    whatsappLink: 'https://chat.whatsapp.com/BTnyvhxIj2R1caGG2oRU9N?mode=gi_t'
   }
 ];
 

@@ -7,7 +7,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Checkbox } from '../ui/checkbox';
 import { toast } from 'sonner';
-import { register, login, getProfile, updateProfile } from '../../auth';
+import { register, login as firebaseLogin, getIdToken } from '../../auth';
+import { 
+  syncFirebaseUserToMongo, 
+  setAuthToken, 
+  setUserInfo 
+} from '../../services';
 import { 
   Shield, 
   Phone, 
@@ -39,6 +44,8 @@ interface RegisterData {
   confirmPassword: string;
   aadhaar: string;
   address: string;
+  addressLine1: string;
+  addressLine2: string;
   city: string;
   state: string;
   pinCode: string;
@@ -52,6 +59,7 @@ const AuthSystem = ({ onAuthSuccess }: AuthSystemProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
+  const [emailAwaitingVerification, setEmailAwaitingVerification] = useState<string | null>(null);
   
   const [loginData, setLoginData] = useState<LoginData>({
     identifier: '',
@@ -67,6 +75,8 @@ const AuthSystem = ({ onAuthSuccess }: AuthSystemProps) => {
     confirmPassword: '',
     aadhaar: '',
     address: '',
+    addressLine1: '',
+    addressLine2: '',
     city: '',
     state: '',
     pinCode: '',
@@ -74,10 +84,13 @@ const AuthSystem = ({ onAuthSuccess }: AuthSystemProps) => {
     authMethod: 'password'
   });
 
-  const [passwordStrength, setPasswordStrength] = useState({
+  type PasswordStrength = { score: number; feedback: string[] };
+  const [passwordStrength, setPasswordStrength] = useState<PasswordStrength>({
     score: 0,
     feedback: []
   });
+
+  type CheckedEvent = boolean | 'indeterminate';
   const states = [
     'Andhra Pradesh', 'Karnataka', 'Tamil Nadu', 'Kerala', 'Telangana',
     'Maharashtra', 'Gujarat', 'Rajasthan', 'Punjab', 'Haryana',
@@ -114,17 +127,89 @@ const checkPasswordStrength = (password: string) => {
 
       setIsLoading(true);
       
-      // Call actual login API
-      const data = await login(loginData.identifier, loginData.password);
+      // 1. Firebase login (email + password)
+      const email = loginData.identifier.includes('@') ? loginData.identifier : null;
+      if (!email) {
+        toast.error('Please use your email address to sign in');
+        setIsLoading(false);
+        return;
+      }
+      await firebaseLogin(email, loginData.password);
       
-      // Get profile info after successful login
-      const profile = await getProfile();
+      // 2. Small delay to ensure Firebase state is updated, then get token
+      await new Promise(resolve => setTimeout(resolve, 500));
       
-      onAuthSuccess(profile);
-      toast.success(`Welcome back, ${profile.full_name || profile.email}!`);
-    } catch (err:any) {
-      toast.error(err.message || 'Login failed. Please check your credentials.');
-    } finally {
+      // 3. Get Firebase ID token (force refresh to get latest token) with retry
+      let firebaseToken = await getIdToken(true);
+      if (!firebaseToken) {
+        // Retry once after a short delay
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        firebaseToken = await getIdToken(true);
+        if (!firebaseToken) {
+          toast.error('Could not get authentication token. Please try again.');
+          setIsLoading(false);
+          return;
+        }
+      }
+      
+      // 4. Sync to MongoDB
+      // If user just signed up, we stored profile details locally (without password)
+      let pendingProfile: any = null;
+      try {
+        const pending = localStorage.getItem('pending_signup_profile');
+        pendingProfile = pending ? JSON.parse(pending) : null;
+      } catch {
+        pendingProfile = null;
+      }
+
+      const response = await syncFirebaseUserToMongo({
+        firebaseToken,
+        fullName: pendingProfile?.fullName, // prefer full name from signup form
+        mobile: pendingProfile?.mobile,
+        city: pendingProfile?.city,
+        state: pendingProfile?.state,
+        pinCode: pendingProfile?.pinCode,
+        occupation: pendingProfile?.occupation,
+        addressLine1: pendingProfile?.addressLine1,
+        addressLine2: pendingProfile?.addressLine2,
+      });
+      
+      // 3. Save backend tokens and user info
+      setAuthToken(response.token, response.refreshToken);
+      setUserInfo(response.user);
+
+      // Clear any pending signup profile after successful sync
+      try {
+        localStorage.removeItem('pending_signup_profile');
+      } catch {
+        // ignore
+      }
+      
+      // 4. Call the parent's auth success handler
+      onAuthSuccess(response.user);
+      
+      // Show appropriate welcome message
+      const isNewUser = (response.user as any)?.isNewUser === true;
+      const welcomeMsg = isNewUser 
+        ? `Welcome, ${response.user.fullName}!`
+        : `Welcome back, ${response.user.fullName}!`;
+      toast.success(welcomeMsg);
+      setIsLoading(false);
+    } catch (err: any) {
+      console.error('Login error:', err);
+      
+      // Better error messages
+      let errorMessage = err.message || 'Login failed. Please check your credentials.';
+      
+      if (err.message?.includes('verify your email')) {
+        errorMessage = 'Please verify your email first. Check your inbox and click the verification link.';
+      } else if (err.message?.includes('Invalid or expired Firebase token')) {
+        errorMessage = 'Session expired. Please try logging in again.';
+      } else if (err.message?.includes('Firebase not configured')) {
+        errorMessage = 'Server configuration error. Please contact support.';
+      }
+      
+      toast.error(errorMessage);
       setIsLoading(false);
     }
   };
@@ -134,36 +219,77 @@ const checkPasswordStrength = (password: string) => {
       if (!validateRegistration()) return;
 
       setIsLoading(true);
-      toast.success('Creating your account...', { description: 'Please wait while we set up your citizen portal' });
+      toast.success('Creating your account...', { description: 'Setting up your citizen portal' });
 
-      // Register the user
-      await register(registerData.email, registerData.email, registerData.password);
-      
-      // After registration, log them in
-      const data = await login(registerData.email, registerData.password);
-      
-      // Get their profile
-      const profile = await getProfile();
-      
-      // Update their profile with the rest of the data
-      await updateProfile({
-        name: registerData.fullName,
-        phone: registerData.mobile,
-        aadhaar: registerData.aadhaar,
-        address_line1: registerData.addressLine1,
-        address_line2: registerData.addressLine2,
-        city: registerData.city,
-        state: registerData.state,
-        pin_code: registerData.pinCode,
+      // 1. Normalize mobile to 10 digits for MongoDB
+      const normalizedMobile = registerData.mobile.replace(/\D/g, '').slice(-10) || undefined;
+
+      // 2. Firebase registration (email + password)
+      await register(registerData.fullName, registerData.email, registerData.password);
+
+      // 3. Store profile details locally (without password). We'll sync to MongoDB AFTER verified login.
+      try {
+        localStorage.setItem(
+          'pending_signup_profile',
+          JSON.stringify({
+            fullName: registerData.fullName,
+            mobile: normalizedMobile,
+            city: registerData.city,
+            state: registerData.state,
+            pinCode: registerData.pinCode,
+            occupation: '',
+          })
+        );
+      } catch {
+        // ignore
+      }
+
+      // 4. Show email verification modal and redirect to login tab
+      setEmailAwaitingVerification(registerData.email);
+      setActiveTab('login');
+      setLoginData((prev) => ({ ...prev, identifier: registerData.email, password: '' }));
+
+      setIsLoading(false);
+
+      toast.success('Verification email sent', {
+        description: 'Please verify your email, then sign in to continue.',
       });
 
-      onAuthSuccess(profile);
-      toast.success(`Welcome to Fix My City, ${registerData.fullName}!`, {
-        description: 'Your account has been created successfully. You can now lodge complaints and track their progress.'
+      // 6. Clear registration form
+      setRegisterData({
+        fullName: '',
+        email: '',
+        mobile: '',
+        password: '',
+        confirmPassword: '',
+        aadhaar: '',
+        address: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        state: '',
+        pinCode: '',
+        agreeTerms: false,
+        authMethod: 'password'
       });
-    } catch (err:any) {
-      toast.error(err.message || 'Failed to create account. Please try again.');
-    } finally {
+
+    } catch (err: any) {
+      console.error('Registration error:', err);
+      
+      // Better error messages
+      let errorMessage = err.message || 'Failed to create account. Please try again.';
+      
+      if (err.message?.includes('already registered') || err.message?.includes('email-already-in-use')) {
+        errorMessage = 'This email is already registered. Please sign in instead.';
+      } else if (err.message?.includes('weak-password')) {
+        errorMessage = 'Password is too weak. Please use at least 6 characters.';
+      } else if (err.message?.includes('Invalid or expired Firebase token')) {
+        errorMessage = 'Account created in Firebase. Please verify your email, then sign in to complete setup.';
+      } else if (err.message?.includes('Firebase not configured')) {
+        errorMessage = 'Server configuration error. Please contact support.';
+      }
+      
+      toast.error(errorMessage);
       setIsLoading(false);
     }
   };
@@ -191,32 +317,29 @@ const checkPasswordStrength = (password: string) => {
       return false;
     }
 
-    // Validate mobile format (Indian)
-    const mobileRegex = /^(\+91|91|0)?[6789]\d{9}$/;
-    if (!mobileRegex.test(registerData.mobile.replace(/\s+/g, ''))) {
+    // Normalize and validate mobile format (Indian)
+    const normalizedMobile = registerData.mobile.replace(/\D/g, '');
+    const mobileRegex = /^[6-9]\d{9}$/; // strictly 10-digit Indian mobile number
+    if (!mobileRegex.test(normalizedMobile)) {
       toast.error('Please enter a valid Indian mobile number');
       return false;
     }
-    
-    // Validate password
-    if (!registerData.password) {
-      toast.error('Please enter a password');
-      return false;
-    }
-    
-    if (registerData.password.length < 8) {
-      toast.error('Password must be at least 8 characters long');
-      return false;
-    }
-    
-    if (registerData.password !== registerData.confirmPassword) {
-      toast.error('Passwords do not match');
-      return false;
-    }
 
-    if (passwordStrength.score < 2) {
-      toast.error('Please create a stronger password (at least 8 characters with uppercase, lowercase, and number)');
-      return false;
+    if (registerData.authMethod === 'password') {
+      if (!registerData.password) {
+        toast.error('Please enter a password');
+        return false;
+      }
+
+      if (registerData.password !== registerData.confirmPassword) {
+        toast.error('Passwords do not match');
+        return false;
+      }
+
+      if (passwordStrength.score < 2) {
+        toast.error('Please create a stronger password (at least 8 characters with uppercase, lowercase, and number)');
+        return false;
+      }
     }
 
     if (!registerData.agreeTerms) {
@@ -343,7 +466,7 @@ const checkPasswordStrength = (password: string) => {
                       <Checkbox
                         id="remember"
                         checked={loginData.rememberMe}
-                        onCheckedChange={(checked) => setLoginData(prev => ({ ...prev, rememberMe: !!checked }))}
+                        onCheckedChange={(checked: CheckedEvent) => setLoginData(prev => ({ ...prev, rememberMe: !!checked }))}
                       />
                       <Label htmlFor="remember" className="text-sm">Remember me</Label>
                     </div>
@@ -621,6 +744,8 @@ const checkPasswordStrength = (password: string) => {
                         confirmPassword: 'Demo123!',
                         aadhaar: '',
                         address: 'Demo Address',
+                        addressLine1: 'Demo Address Line 1',
+                        addressLine2: 'Demo Address Line 2',
                         city: 'Mumbai',
                         state: 'Maharashtra',
                         pinCode: '400001',
@@ -670,6 +795,63 @@ const checkPasswordStrength = (password: string) => {
                     </div>
                     <Button variant="link" size="sm" className="w-full">
                       Resend OTP
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {/* Email Verification Modal */}
+            {emailAwaitingVerification && (
+              <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                <Card className="w-full max-w-sm">
+                  <CardHeader>
+                    <div className="flex justify-center mb-4">
+                      <div className="bg-blue-100 p-3 rounded-full">
+                        <Mail className="h-6 w-6 text-blue-600" />
+                      </div>
+                    </div>
+                    <CardTitle className="text-center">Verify Your Email</CardTitle>
+                    <p className="text-sm text-muted-foreground text-center mt-2">
+                      We've sent a verification link to <strong>{emailAwaitingVerification}</strong>
+                    </p>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="bg-blue-50 p-3 rounded-md">
+                      <p className="text-sm text-blue-900">
+                        📧 Check your email (including spam folder) and click the verification link to activate your account.
+                      </p>
+                    </div>
+                    
+                    <div className="space-y-2">
+                      <p className="text-xs text-muted-foreground font-semibold">Once verified:</p>
+                      <ol className="text-xs text-muted-foreground space-y-1 list-decimal list-inside">
+                        <li>Come back to this page</li>
+                        <li>Click the "I've Verified My Email" button</li>
+                        <li>Sign in with your email and password</li>
+                      </ol>
+                    </div>
+
+                    <Button 
+                      className="w-full" 
+                      onClick={() => {
+                        setEmailAwaitingVerification(null);
+                        setActiveTab('login');
+                        toast.info('Please enter your email and password to sign in');
+                      }}
+                    >
+                      I've Verified My Email ✓
+                    </Button>
+
+                    <Button 
+                      variant="outline"
+                      className="w-full" 
+                      onClick={() => {
+                        setEmailAwaitingVerification(null);
+                        setActiveTab('register');
+                      }}
+                    >
+                      Back to Registration
                     </Button>
                   </CardContent>
                 </Card>

@@ -1,1 +1,0 @@
-# backend Django project package

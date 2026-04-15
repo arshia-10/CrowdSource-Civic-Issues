@@ -2,6 +2,7 @@ import React from 'react';
 import { navigationItems } from './constants';
 import { X } from 'lucide-react';
 import { Button } from '../ui/button';
+import { useLanguage } from './LanguageContext';
 
 interface NavigationProps {
   activeSection: string;
@@ -11,12 +12,14 @@ interface NavigationProps {
 }
 
 const Navigation = ({ activeSection, setActiveSection, isMobile, onClose }: NavigationProps) => {
+  const { t } = useLanguage();
+  
   return (
     <nav className={`bg-card border-r border-border p-4 w-64 ${isMobile ? 'h-full' : ''}`}>
       {/* Mobile Close Button */}
       {isMobile && (
         <div className="flex items-center justify-between mb-4 pb-4 border-b border-border">
-          <h2 className="font-medium">Menu</h2>
+          <h2 className="font-medium">{t('menu')}</h2>
           <Button
             variant="ghost"
             size="sm"
@@ -42,7 +45,7 @@ const Navigation = ({ activeSection, setActiveSection, isMobile, onClose }: Navi
               }`}
             >
               <IconComponent className="h-5 w-5" />
-              <span>{item.label}</span>
+              <span>{t(item.id as any)}</span>
             </button>
           );
         })}

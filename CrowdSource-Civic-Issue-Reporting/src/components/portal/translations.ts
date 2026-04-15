@@ -1,14 +1,6 @@
 export const languages = [
   { code: 'en', name: 'English', nativeName: 'English' },
-  { code: 'hi', name: 'Hindi', nativeName: 'हिंदी' },
-  { code: 'ta', name: 'Tamil', nativeName: 'தமிழ்' },
-  { code: 'te', name: 'Telugu', nativeName: 'తెలుగు' },
-  { code: 'bn', name: 'Bengali', nativeName: 'বাংলা' },
-  { code: 'mr', name: 'Marathi', nativeName: 'मराठी' },
-  { code: 'gu', name: 'Gujarati', nativeName: 'ગુજરાતી' },
-  { code: 'kn', name: 'Kannada', nativeName: 'ಕನ್ನಡ' },
-  { code: 'ml', name: 'Malayalam', nativeName: 'മലയാളം' },
-  { code: 'pa', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ' }
+  { code: 'hi', name: 'Hindi', nativeName: 'हिंदी' }
 ];
 
 export const translations = {
@@ -26,9 +18,10 @@ export const translations = {
     leaderboard: 'Leaderboard',
     notifications: 'Notifications',
     info: 'Information',
+    menu: 'Menu',
     
     // Dashboard
-    welcomeBack: 'Welcome back, Akshita',
+    welcomeBack: 'Welcome back',
     verifiedCitizen: 'Verified Citizen',
     servicesAvailable: 'Services Available',
     activeComplaints: 'Active Complaints',
@@ -77,7 +70,6 @@ export const translations = {
     searchComplaints: 'Search complaints...',
     
     // Community
-    communityGroups: 'Community Groups',
     communityDesc: 'Connect with local groups and participate in community initiatives',
     joinGroup: 'Join Group',
     viewGroup: 'View Group',
@@ -94,6 +86,88 @@ export const translations = {
     language: 'Language',
     selectLanguage: 'Select Language',
     changeLanguage: 'Change Language',
+    
+    // Recent Activities
+    waterSupplyComplaint: 'Water Supply Complaint',
+    joinedWaterConservation: 'Joined Water Conservation Group',
+    transportServiceQuery: 'Transportation Service Query',
+    profileUpdated: 'Profile Updated',
+    
+    // Service Categories
+    waterSewerage: 'Water & Sewerage',
+    electricity: 'Electricity',
+    transportation: 'Transportation',
+    socialWelfare: 'Social Welfare',
+    garbagedCollection: 'Garbage Collection',
+    fireServices: 'Fire Services',
+    streetLightRepair: 'Street Light Repair',
+    roadMaintenance: 'Road Maintenance',
+    environmentSustainability: 'Environment Sustainability',
+    
+    // Services - Detailed
+    newWaterConnection: 'New Water Connection',
+    waterBillPayment: 'Water Bill Payment',
+    sewerageConnection: 'Sewerage Connection',
+    waterQualityTesting: 'Water Quality Testing',
+    leakRepairRequest: 'Leak Repair Request',
+    meterReadingDispute: 'Meter Reading Dispute',
+    newElectricityConnection: 'New Electricity Connection',
+    electricityBillPayment: 'Electricity Bill Payment',
+    powerOutageReport: 'Power Outage Report',
+    meterInstallation: 'Meter Installation',
+    loadEnhancement: 'Load Enhancement',
+    streetLightRepairReport: 'Street Light Repair Report',
+    
+    // Transportation
+    drivingLicense: 'Driving License',
+    vehicleRegistration: 'Vehicle Registration',
+    busPass: 'Bus Pass',
+    roadRepairRequest: 'Road Repair Request',
+    trafficSignalIssues: 'Traffic Signal Issues',
+    parkingPermits: 'Parking Permits',
+    
+    // Social Welfare
+    rationCard: 'Ration Card',
+    pensionSchemes: 'Pension Schemes',
+    healthInsurance: 'Health Insurance',
+    educationScholarships: 'Education Scholarships',
+    birthCertificate: 'Birth Certificate',
+    deathCertificate: 'Death Certificate',
+    
+    // Garbage Collection
+    regularWasteCollection: 'Regular Waste Collection',
+    bulkWasteRemoval: 'Bulk Waste Removal',
+    recyclingPickup: 'Recycling Pickup',
+    compostingProgram: 'Composting Program',
+    specialCollection: 'Special Collection',
+    
+    // Fire Services
+    emergencyResponse: 'Emergency Response',
+    fireSafetyInspection: 'Fire Safety Inspection',
+    fireNOC: 'Fire NOC',
+    safetyTraining: 'Safety Training',
+    
+    // Street Light Repair
+    streetLightOutage: 'Street Light Outage',
+    newStreetLightInstallation: 'New Street Light Installation',
+    ledUpgrade: 'LED Upgrade',
+    timerAdjustment: 'Timer Adjustment',
+    maintenanceCheck: 'Maintenance Check',
+    
+    // Road Maintenance
+    potholeRepair: 'Pothole Repair',
+    roadResurfacing: 'Road Resurfacing',
+    drainageCleaning: 'Drainage Cleaning',
+    speedBumpInstallation: 'Speed Bump Installation',
+    roadMarking: 'Road Marking',
+    
+    // Environment Sustainability
+    treePlantation: 'Tree Plantation',
+    airQualityMonitoring: 'Air Quality Monitoring',
+    greenBuildingCertification: 'Green Building Certification',
+    solarPanelSubsidy: 'Solar Panel Subsidy',
+    wasteReductionProgram: 'Waste Reduction Program',
+    environmentalImpactAssessment: 'Environmental Impact Assessment',
     
     // Voice Input
     voiceInput: 'Voice Input',
@@ -126,7 +200,20 @@ export const translations = {
     pending: 'Pending',
     inProgress: 'In Progress',
     resolved: 'Resolved',
-    completed: 'Completed'
+    completed: 'Completed',
+    verified: 'Verified',
+    unverified: 'Unverified',
+    signIn: 'Sign In',
+    signOut: 'Sign out',
+    authMethod: 'Auth Method',
+    welcome: 'Welcome',
+    
+    // Emergency Contact
+    helpNumber: 'Help: 1800-XXX-XXXX',
+    emergencyNumbers: 'Emergency Numbers',
+    policeNumber: '100',
+    fireDepartmentNumber: '101',
+    medicalEmergencyNumber: '102'
   },
   
   hi: {
@@ -143,6 +230,7 @@ export const translations = {
     leaderboard: 'लीडरबोर्ड',
     notifications: 'सूचनाएं',
     info: 'जानकारी',
+    menu: 'मेनू',
     
     // Dashboard
     welcomeBack: 'वापसी पर स्वागत, अक्षिता',
@@ -221,80 +309,20 @@ export const translations = {
     pending: 'लंबित',
     inProgress: 'प्रगति में',
     resolved: 'हल हो गया',
-    completed: 'पूर्ण'
-  },
-  
-  ta: {
-    // Header
-    appName: 'ஃபிக்ஸ் மை சிட்டி',
-    appTagline: 'குடிமக்கள் அதிகாரமளிக்கும் தளம்',
+    completed: 'पूर्ण',
+    verified: 'सत्यापित',
+    unverified: 'असत्यापित',
+    signIn: 'साइन इन',
+    signOut: 'साइन आउट',
+    authMethod: 'ऑथ विधि',
+    welcome: 'स्वागत',
     
-    // Navigation
-    dashboard: 'டாஷ்போர்டு',
-    services: 'சேவைகள்',
-    complaints: 'புகார்கள்',
-    community: 'சமூகம்',
-    profile: 'சுயவிவரம்',
-    leaderboard: 'லீடர்போர்டு',
-    notifications: 'அறிவிப்புகள்',
-    info: 'தகவல்',
-    
-    // Dashboard
-    welcomeBack: 'மீண்டும் வருக, அக்ஷிதா',
-    verifiedCitizen: 'சரிபார்க்கப்பட்ட குடிமகன்',
-    servicesAvailable: 'கிடைக்கும் சேவைகள்',
-    activeComplaints: 'செயலில் உள்ள புகார்கள்',
-    communityGroups: 'சமூகக் குழுக்கள்',
-    leaderboardRank: 'லீடர்போர்டு தரம்',
-    recentActivities: 'சமீபத்திய செயல்பாடுகள்',
-    quickActions: 'விரைவு செயல்கள்',
-    browseServices: 'சேவைகளைப் பார்க்க',
-    lodgeComplaint: 'புகார் பதிவு செய்க',
-    updateProfile: 'சுயவிவரத்தை புதுப்பிக்க',
-    yourAchievements: 'உங்கள் சாதனைகள்',
-    topContributor: 'முதன்மை பங்களிப்பாளர்',
-    complaintsSubmitted: 'புகார்கள் சமர்ப்பிக்கப்பட்டன',
-    thisMonth: 'இந்த மாதம்',
-    resolutionRate: 'தீர்வு விகிதம்',
-    resolvedIssues: 'தீர்க்கப்பட்ட பிரச்சினைகள்',
-    
-    // Voice Input
-    voiceInput: 'குரல் உள்ளீடு',
-    textInput: 'உரை உள்ளீடு',
-    voiceComplaint: 'குரல் புகார்',
-    shareToApps: 'ஆப்ஸில் பகிரவும்',
-    reportIssue: 'சிக்கலைப் புகாரளிக்கவும்',
-    foundProblem: 'உங்கள் பகுதியில் ஏதேனும் பிரச்சினை உள்ளதா? அதைப் புகாரளித்து உங்கள் நகரத்தை சிறப்பாக்க உதவுங்கள்.',
-    
-    // Language
-    language: 'மொழி',
-    selectLanguage: 'மொழியைத் தேர்ந்தெடுக்கவும்',
-    changeLanguage: 'மொழியை மாற்றவும்',
-    
-    // Common
-    loading: 'ஏற்றுகிறது...',
-    save: 'சேமிக்கவும்',
-    cancel: 'ரத்து செய்க',
-    submit: 'சமர்ப்பிக்கவும்',
-    close: 'மூடு',
-    edit: 'திருத்து',
-    delete: 'நீக்கு',
-    view: 'பார்க்க',
-    share: 'பகிர்',
-    vote: 'வாக்களிக்க',
-    status: 'நிலை',
-    priority: 'முன்னுரிமை',
-    category: 'வகை',
-    location: 'இடம்',
-    date: 'தேதி',
-    description: 'விளக்கம்',
-    high: 'உயர்',
-    medium: 'நடுத்தர',
-    low: 'குறைந்த',
-    pending: 'நிலுவையில்',
-    inProgress: 'முன்னேற்றத்தில்',
-    resolved: 'தீர்க்கப்பட்டது',
-    completed: 'முடிக்கப்பட்டது'
+    // Emergency Contact
+    helpNumber: 'सहायता: 1800-XXX-XXXX',
+    emergencyNumbers: 'आपातकालीन नंबर',
+    policeNumber: '100',
+    fireDepartmentNumber: '101',
+    medicalEmergencyNumber: '102'
   }
 };
 

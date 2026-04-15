@@ -1,0 +1,30 @@
+# Backend folder - ignore all ignoring logs
+node_modules/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Firebase (contains secrets)
+firebase-service-account.json
+*-firebase-*.json
+
+# Uploads
+uploads/
+!uploads/.gitkeep
+
+# Backend specific
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -12,6 +12,8 @@ import Leaderboard from './portal/Leaderboard';
 import Notifications from './portal/Notifications';
 import LocalInfo from './portal/LocalInfo';
 import { toast } from 'sonner';
+import { getProfile, getCurrentUser, logout as firebaseLogout } from '../auth';
+import { clearAuth, getUserInfo } from '../services/authService';
 
 interface User {
   name: string;
@@ -30,12 +32,7 @@ const GovernmentPortalWireframe = () => {
   const updateProfileData = async () => {
     if (!user) return;
     try {
-      const profile = await fetch('http://localhost:8000/api/profile/', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-        }
-      });
-      const profileData = await profile.json();
+      const profileData = await getProfile();
       if (profileData.full_name || profileData.first_name || profileData.last_name) {
         const newName = profileData.full_name || [profileData.first_name, profileData.last_name].filter(Boolean).join(' ');
         if (newName !== user.name) {
@@ -51,67 +48,142 @@ const GovernmentPortalWireframe = () => {
 
   // Check for existing user session on component mount
   useEffect(() => {
-    const checkExistingSession = () => {
-      const savedUser = localStorage.getItem('fixmycity_user');
-      if (savedUser) {
-        try {
-          const parsedUser = JSON.parse(savedUser);
-          setUser(parsedUser);
-          toast.success(`Welcome back, ${parsedUser.name}!`);
-          updateProfileData(); // Update profile data when session is restored
-        } catch (error) {
-          localStorage.removeItem('fixmycity_user');
+    const checkExistingSession = async () => {
+      try {
+        // First check if there's a Firebase user logged in
+        const firebaseUser = getCurrentUser();
+        console.log('Firebase current user:', firebaseUser);
+        
+        if (firebaseUser) {
+          console.log('Firebase user found, loading profile...');
+          // Prefer MongoDB user data if available (has mobile, full profile)
+          const firebaseProfile = await getProfile();
+          const backendUser = getUserInfo();
+          const profileData = backendUser ? { ...firebaseProfile, ...backendUser } : firebaseProfile;
+          
+          const fullName = profileData.fullName || profileData.full_name || 
+                          (profileData.first_name && profileData.last_name ? `${profileData.first_name} ${profileData.last_name}` : '') ||
+                          profileData.email || 
+                          'User';
+          
+          // Check if user is new (from backend userInfo - reuse backendUser from above)
+          const isNewUser = backendUser?.isNewUser === true;
+          
+          const userObj: User = {
+            name: fullName,
+            email: profileData.email || '',
+            phone: profileData.mobile || profileData.phone || '',
+            verified: profileData.verified || false,
+            authMethod: 'password'
+          };
+          
+          setUser(userObj);
+          localStorage.setItem('fixmycity_user', JSON.stringify(userObj));
+          
+          // Show appropriate welcome message
+          const welcomeMsg = isNewUser 
+            ? `Welcome, ${userObj.name}!`
+            : `Welcome back, ${userObj.name}!`;
+          toast.success(welcomeMsg);
+        } else {
+          // No Firebase user, check localStorage
+          const savedUser = localStorage.getItem('fixmycity_user');
+          const accessToken = localStorage.getItem('access_token');
+          
+          if (savedUser && accessToken) {
+            try {
+              const parsedUser = JSON.parse(savedUser);
+              setUser(parsedUser);
+              toast.success(`Welcome back, ${parsedUser.name}!`);
+            } catch (error) {
+              console.error('Error parsing saved user:', error);
+              localStorage.removeItem('fixmycity_user');
+            }
+          }
         }
+      } catch (error) {
+        console.error('Error checking session:', error);
+        // Clear invalid tokens
+        localStorage.removeItem('fixmycity_user');
+        localStorage.removeItem('access_token');
+        localStorage.removeItem('refresh_token');
+      } finally {
+        setIsLoading(false);
       }
-      setIsLoading(false);
     };
 
-    // Simulate loading time
-    setTimeout(checkExistingSession, 1000);
+    checkExistingSession();
   }, []);
 
   // Listen for profile updates
   useEffect(() => {
-    if (activeSection === 'profile') {
-      const intervalId = setInterval(updateProfileData, 2000); // Check every 2 seconds while on profile page
+    console.log('User state changed:', user);
+    if (activeSection === 'profile' && user) {
+      const intervalId = setInterval(updateProfileData, 2000);
       return () => clearInterval(intervalId);
     }
   }, [activeSection, user]);
 
-  const handleAuthSuccess = async (userData: User) => {
-    // Try to get the user's profile to get their full name
+  const handleAuthSuccess = async (userData: any) => {
     try {
-      const profile = await fetch('http://localhost:8000/api/profile/', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
-        }
-      });
-      const profileData = await profile.json();
-      if (profileData.full_name) {
-        userData.name = profileData.full_name;
-      } else if (profileData.first_name || profileData.last_name) {
-        userData.name = [profileData.first_name, profileData.last_name].filter(Boolean).join(' ');
+      console.log('handleAuthSuccess called with:', userData);
+      
+      if (!userData) {
+        throw new Error('No user data received');
       }
+
+      // Create user object from profile data (supports both Firebase and backend shapes)
+      const fullName = userData.fullName || userData.full_name || 
+                      (userData.first_name && userData.last_name ? `${userData.first_name} ${userData.last_name}` : '') ||
+                      userData.email || 
+                      'User';
+      
+      // Check if user is new from userData
+      const isNewUser = userData.isNewUser === true;
+      
+      const userObj: User = {
+        name: fullName,
+        email: userData.email || '',
+        phone: userData.mobile || userData.phone || '',
+        verified: userData.verified || false,
+        authMethod: userData.authMethod || 'password'
+      };
+      
+      console.log('Creating user object:', userObj);
+      
+      // Save to localStorage first
+      localStorage.setItem('fixmycity_user', JSON.stringify(userObj));
+      console.log('Saved to localStorage:', userObj);
+      
+      // Update state - this should trigger the component to re-render and show dashboard
+      setUser(userObj);
+      console.log('User state updated:', userObj);
+      
+      // Show welcome notification after a slight delay
+      setTimeout(() => {
+        const welcomeMsg = isNewUser 
+          ? `Welcome to Fix My City, ${userObj.name}!`
+          : `Welcome back to Fix My City, ${userObj.name}!`;
+        toast.success(welcomeMsg, {
+          description: userObj.verified 
+            ? 'Your account is verified and ready to use.' 
+            : 'Redirecting to dashboard...',
+        });
+      }, 300);
     } catch (error) {
-      console.warn('Could not fetch profile data');
+      console.error('Error in handleAuthSuccess:', error);
+      toast.error('Error setting up profile. Please try logging in again.');
     }
-    
-    setUser(userData);
-    localStorage.setItem('fixmycity_user', JSON.stringify(userData));
-    
-    // Show welcome notification
-    setTimeout(() => {
-      toast.success(`Welcome to Fix My City, ${userData.name}!`, {
-        description: userData.verified 
-          ? 'Your account is verified and ready to use.' 
-          : 'Please complete your profile verification.',
-      });
-    }, 500);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setUser(null);
-    localStorage.removeItem('fixmycity_user');
+    clearAuth();
+    try {
+      await firebaseLogout();
+    } catch (e) {
+      console.warn('Firebase logout:', e);
+    }
     setActiveSection('dashboard');
     toast.success('Logged out successfully');
   };

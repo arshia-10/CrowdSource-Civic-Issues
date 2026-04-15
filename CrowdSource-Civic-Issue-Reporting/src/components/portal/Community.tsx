@@ -1,27 +1,123 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Users, Search, UserPlus, MessageCircle, Heart, Clock, Filter } from 'lucide-react';
-import { communityGroups, communityPosts } from './data';
+import { communityPosts } from './data';
+import { getUserInfo } from '../../services/authService';
+import {
+  getAllCommunityGroups,
+  joinCommunityGroup as joinCommunityGroupApi,
+  leaveCommunityGroup as leaveCommunityGroupApi,
+  CommunityGroup as ApiCommunityGroup,
+} from '../../services/communityService';
+import { toast } from 'sonner';
+
+type UICommunityGroup = ApiCommunityGroup & {
+  isJoined?: boolean;
+};
+
+// Mapping of group name -> WhatsApp invite link
+const whatsappLinks: Record<string, string> = {
+  'Water Conservation Group': 'https://chat.whatsapp.com/ETKtWWheRCp6uTPntUedU9?mode=gi_t',
+  'Local Safety Watch': 'https://chat.whatsapp.com/KZ4X2lpYSaXFeeDxiJWZLN?mode=gi_t',
+  'Clean Streets Initiative': 'https://chat.whatsapp.com/CphB1Ho9vJHAfPLSWGVzZI?mode=gi_t',
+  'Public Transport Improvement': 'https://chat.whatsapp.com/BTnyvhxIj2R1caGG2oRU9N?mode=gi_t',
+};
 
 const Community = () => {
-  const [groups, setGroups] = useState(communityGroups);
+  const [groups, setGroups] = useState<UICommunityGroup[]>([]);
   const [posts] = useState(communityPosts);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleJoinGroup = (groupId: string) => {
-    setGroups(prev => prev.map(group => {
-      if (group.id === groupId) {
-        return {
-          ...group,
-          isJoined: !group.isJoined,
-          members: group.isJoined ? group.members - 1 : group.members + 1
-        };
+  // Load groups from backend and mark joined groups based on current user
+  useEffect(() => {
+    const loadGroups = async () => {
+      try {
+        setIsLoading(true);
+        const currentUser = getUserInfo();
+        const currentUserId = currentUser?.id;
+
+        const res = await getAllCommunityGroups(1, 20);
+        const apiGroups = res.groups || [];
+
+        const uiGroups: UICommunityGroup[] = apiGroups.map((g) => {
+          const isJoined =
+            !!currentUserId &&
+            Array.isArray(g.members) &&
+            g.members.some((m: any) => m && (m._id === currentUserId || m.toString?.() === currentUserId));
+
+          return {
+            ...g,
+            isJoined,
+          };
+        });
+
+        setGroups(uiGroups);
+      } catch (error: any) {
+        console.error('Failed to load community groups:', error);
+        toast.error(error.message || 'Failed to load community groups');
+      } finally {
+        setIsLoading(false);
       }
-      return group;
-    }));
+    };
+
+    loadGroups();
+  }, []);
+
+  const handleJoinGroup = async (groupId: string, currentlyJoined: boolean) => {
+    try {
+      if (currentlyJoined) {
+        // Leave group in backend
+        const res = await leaveCommunityGroupApi(groupId);
+        const updated = res.group;
+
+        setGroups((prev) =>
+          prev.map((group) =>
+            group._id === groupId
+              ? {
+                  ...group,
+                  isJoined: false,
+                  memberCount: updated.memberCount,
+                }
+              : group
+          )
+        );
+        toast.success('Left group successfully');
+      } else {
+        // Join group in backend
+        const res = await joinCommunityGroupApi(groupId);
+        const updated = res.group;
+
+        // Open WhatsApp link if configured for this group name
+        const link = whatsappLinks[updated.name];
+        if (link) {
+          try {
+            window.open(link, '_blank');
+          } catch {
+            // ignore window.open failures
+          }
+        }
+
+        setGroups((prev) =>
+          prev.map((group) =>
+            group._id === groupId
+              ? {
+                  ...group,
+                  isJoined: true,
+                  memberCount: updated.memberCount,
+                }
+              : group
+          )
+        );
+        toast.success('Joined group successfully');
+      }
+    } catch (error: any) {
+      console.error('Failed to update group membership:', error);
+      toast.error(error.message || 'Failed to update group membership');
+    }
   };
 
   const getCategoryColor = (category: string) => {
@@ -61,7 +157,7 @@ const Community = () => {
             <div className="space-y-4">
               <h3 className="font-medium">Joined Groups</h3>
               {groups.filter(group => group.isJoined).map((group) => (
-                <Card key={group.id} className="border-l-4 border-l-primary">
+                <Card key={group._id} className="border-l-4 border-l-primary">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -75,7 +171,7 @@ const Community = () => {
                         <div className="flex items-center space-x-4 text-xs text-muted-foreground">
                           <div className="flex items-center space-x-1">
                             <Users className="h-3 w-3" />
-                            <span>{group.members} members</span>
+                            <span>{group.memberCount} members</span>
                           </div>
                           <div className="flex items-center space-x-1">
                             <Clock className="h-3 w-3" />
@@ -86,7 +182,7 @@ const Community = () => {
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => handleJoinGroup(group.id)}
+                        onClick={() => handleJoinGroup(group._id, !!group.isJoined)}
                       >
                         View
                       </Button>
@@ -138,7 +234,7 @@ const Community = () => {
         <TabsContent value="discover" className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {groups.map((group) => (
-              <Card key={group.id} className="hover:shadow-md transition-shadow">
+              <Card key={group._id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
@@ -156,7 +252,7 @@ const Community = () => {
                     <div className="flex items-center space-x-4 text-xs text-muted-foreground">
                       <div className="flex items-center space-x-1">
                         <Users className="h-3 w-3" />
-                        <span>{group.members} members</span>
+                        <span>{group.memberCount} members</span>
                       </div>
                       <div className="flex items-center space-x-1">
                         <Clock className="h-3 w-3" />
@@ -169,7 +265,7 @@ const Community = () => {
                     variant={group.isJoined ? 'outline' : 'default'}
                     size="sm" 
                     className="w-full"
-                    onClick={() => handleJoinGroup(group.id)}
+                    onClick={() => handleJoinGroup(group._id, !!group.isJoined)}
                   >
                     {group.isJoined ? (
                       <>

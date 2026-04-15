@@ -9,9 +9,9 @@ import { Switch } from '../ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Upload, Camera, User, Shield, Settings, Bell, Lock, Globe, X, CheckCircle, AlertCircle } from 'lucide-react';
-import { toast } from 'sonner@2.0.3';
+import { toast } from 'sonner';
 import { useLanguage } from './LanguageContext';
-import { getProfile, updateProfile } from '../../auth';
+import { getProfile } from '../../auth';
 
 interface UploadedFile {
   id: string;
@@ -187,31 +187,18 @@ const Profile = () => {
 
   const saveProfile = async () => {
     try {
-      // Send all form data to backend
-      await updateProfile({
-        name: formData.fullName,
+      // Save locally to localStorage only
+      localStorage.setItem('fixmycity_user_profile', JSON.stringify({
+        fullName: formData.fullName,
         email: formData.email,
-        phone: formData.mobile,
-        aadhaar: formData.aadhaar,
-        address_line1: formData.addressLine1,
-        address_line2: formData.addressLine2,
+        mobile: formData.mobile,
         city: formData.city,
         state: formData.state,
-        pin_code: formData.pinCode,
-        occupation: formData.occupation,
-        date_of_birth: formData.dateOfBirth,
-        preferences: {
-          notifications: preferences.notifications,
-          email_updates: preferences.emailUpdates,
-          sms_alerts: preferences.smsAlerts,
-          language: preferences.language,
-          theme: preferences.theme
-        }
-      });
-      toast.success('Profile updated successfully!');
+      }));
+      toast.success('Profile saved locally!');
     } catch (err:any) {
       console.error(err);
-      toast.error(err.message || 'Failed to update profile');
+      toast.error(err.message || 'Failed to save profile');
     }
   };
 

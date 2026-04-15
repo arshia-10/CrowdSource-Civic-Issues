@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FixMyCity - Debug Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 { color: #333; margin-bottom: 30px; text-align: center; }
+        .status-box {
+            background: #f5f5f5;
+            border-left: 4px solid #ccc;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+        .status-box.success {
+            border-left-color: #10b981;
+            background: #ecfdf5;
+            color: #059669;
+        }
+        .status-box.error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .status-box.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+            color: #d97706;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px 5px 5px 0;
+            transition: background 0.3s;
+        }
+        button:hover { background: #5568d3; }
+        .button-group { margin: 30px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 FixMyCity Debug Panel</h1>
+        
+        <div class="button-group">
+            <button onclick="checkBackendHealth()">✓ Check Backend</button>
+            <button onclick="testRegister()">🧪 Test Register</button>
+            <button onclick="clearLogs()">🗑️ Clear Logs</button>
+        </div>
+
+        <div id="logs"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const logs = document.getElementById('logs');
+
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.className = `status-box ${type}`;
+            div.textContent = `[${timestamp}] ${message}`;
+            logs.insertBefore(div, logs.firstChild);
+            console.log(`[${type}] ${message}`);
+        }
+
+        async function checkBackendHealth() {
+            try {
+                log('Checking backend health...');
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                log('✅ Backend is running!', 'success');
+                log(`Status: ${JSON.stringify(data)}`, 'success');
+            } catch (err) {
+                log(`❌ Backend not responding: ${err.message}`, 'error');
+            }
+        }
+
+        async function testRegister() {
+            try {
+                log('Testing registration endpoint...');
+                const testData = {
+                    fullName: 'Test User ' + Date.now(),
+                    email: `test${Date.now()}@example.com`,
+                    mobile: '9876543210',
+                    password: 'Test@12345',
+                    confirmPassword: 'Test@12345',
+                    city: 'Bangalore',
+                    state: 'Karnataka',
+                    pinCode: '560001'
+                };
+
+                log(`Sending: ${JSON.stringify(testData, null, 2)}`);
+
+                const response = await fetch(`${API_URL}/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(testData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    log(`✅ Registration successful!`, 'success');
+                    log(`Response: ${JSON.stringify(result, null, 2)}`, 'success');
+                } else {
+                    log(`❌ Registration failed: ${result.message}`, 'error');
+                    log(`Full response: ${JSON.stringify(result, null, 2)}`, 'error');
+                }
+            } catch (err) {
+                log(`❌ Error: ${err.message}`, 'error');
+            }
+        }
+
+        function clearLogs() {
+            logs.innerHTML = '';
+            log('Logs cleared');
+        }
+
+        // Auto check on load
+        window.addEventListener('load', checkBackendHealth);
+    </script>
+</body>
+</html>

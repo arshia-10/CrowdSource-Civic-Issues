@@ -104,7 +104,7 @@ const Services = () => {
   };
 
   const filteredCategories = serviceCategories.filter(category =>
-    category.title.toLowerCase().includes(searchTerm.toLowerCase())
+    t(category.titleKey).toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -166,9 +166,9 @@ const Services = () => {
                     <div className="flex items-center space-x-3 sm:space-x-4">
                       <div className="text-2xl sm:text-3xl shrink-0">{category.icon}</div>
                       <div className="min-w-0">
-                        <CardTitle className="text-base sm:text-lg">{category.title}</CardTitle>
+                        <CardTitle className="text-base sm:text-lg">{t(category.titleKey)}</CardTitle>
                         <p className="text-xs sm:text-sm text-muted-foreground">
-                          {category.services} services available
+                          {t('servicesAvailable')} {category.services} {t('available')}
                         </p>
                       </div>
                     </div>
@@ -208,13 +208,13 @@ const Services = () => {
                               </div>
                               <div className="flex items-center space-x-1">
                                 <Info className="h-3 w-3" />
-                                <span>Online Available</span>
+                                <span>{t('onlineAvailable')}</span>
                               </div>
                             </div>
                           </div>
                           <div className="flex space-x-2 shrink-0">
                             <Button size="sm" variant="outline">
-                              Apply
+                              {t('apply')}
                             </Button>
                             <Button size="sm" variant="ghost">
                               <Info className="h-4 w-4" />
@@ -231,16 +231,16 @@ const Services = () => {
                       <div className="flex items-center space-x-4">
                         <div className="flex items-center space-x-1">
                           <Phone className="h-3 w-3" />
-                          <span>Help: 1800-XXX-XXXX</span>
+                          <span>{t('helpNumber')}: 1800-XXX-XXXX</span>
                         </div>
                         <div className="flex items-center space-x-1">
                           <Globe className="h-3 w-3" />
-                          <span>Online Portal</span>
+                          <span>{t('onlinePortal')}</span>
                         </div>
                       </div>
                       <div className="flex items-center space-x-1 text-muted-foreground">
                         <MapPin className="h-3 w-3" />
-                        <span>Visit Local Office</span>
+                        <span>{t('visitLocalOffice')}</span>
                       </div>
                     </div>
                   </div>
@@ -256,21 +256,21 @@ const Services = () => {
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center space-x-2 text-red-800">
             <span className="text-xl">🚨</span>
-            <span>Emergency Services</span>
+            <span>{t('emergencyServices')}</span>
           </CardTitle>
         </CardHeader>
         <CardContent className="pt-0">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="text-center p-3 bg-white rounded-lg border border-red-200">
-              <p className="font-medium text-red-800">Police</p>
+              <p className="font-medium text-red-800">{t('police')}</p>
               <p className="text-xl font-bold text-red-600">100</p>
             </div>
             <div className="text-center p-3 bg-white rounded-lg border border-red-200">
-              <p className="font-medium text-red-800">Fire Department</p>
+              <p className="font-medium text-red-800">{t('fireDepartment')}</p>
               <p className="text-xl font-bold text-red-600">101</p>
             </div>
             <div className="text-center p-3 bg-white rounded-lg border border-red-200">
-              <p className="font-medium text-red-800">Medical Emergency</p>
+              <p className="font-medium text-red-800">{t('medicalEmergency')}</p>
               <p className="text-xl font-bold text-red-600">102</p>
             </div>
           </div>
